@@ -80,6 +80,152 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    slug: "opusmate",
+    name: "OpusMate",
+    summary:
+      "Conversor y organizador de bibliotecas musicales para Windows, con conversión a Opus, limpieza de metadatos y herramientas para gestionar grandes colecciones.",
+    description:
+      "OpusMate es una aplicación de escritorio para convertir y organizar música en Windows. Combina una interfaz Tauri con un núcleo independiente en Rust y una CLI. Permite convertir por lotes, comparar el audio original con el resultado, editar etiquetas y carátulas y mantener una biblioteca local mediante SQLite. Las operaciones incluyen vistas previas y opciones de recuperación para trabajar con colecciones grandes.",
+    tagline: "Audio de escritorio · Rust · Tauri",
+    version: "0.10.1",
+    stack: ["Rust", "Tauri 2", "React", "TypeScript", "SQLite", "FFmpeg", "Vite"],
+    links: {
+      demo: null,
+      github: "https://github.com/MarioMunPeq/opusmate",
+    },
+    images: [
+      {
+        src: "/images/projects/opusmate/convertir.webp",
+        alt: "OpusMate: pantalla de conversión de audio",
+      },
+    ],
+    screenshots: [
+      {
+        src: "/images/projects/opusmate/convertir.webp",
+        alt: "Opciones de conversión de OpusMate",
+        caption: "Convertir · interfaz 0.8.5",
+      },
+      {
+        src: "/images/projects/opusmate/comparar.webp",
+        alt: "Comparador de audio con forma de onda y espectro",
+        caption: "Comparar · interfaz 0.8.5",
+      },
+      {
+        src: "/images/projects/opusmate/biblioteca.webp",
+        alt: "Biblioteca musical con búsqueda y filtros",
+        caption: "Biblioteca · interfaz 0.8.5",
+      },
+      {
+        src: "/images/projects/opusmate/marcas-agua.webp",
+        alt: "Herramienta de limpieza de marcas en nombres y etiquetas",
+        caption: "Marcas de agua · interfaz 0.8.5",
+      },
+      {
+        src: "/images/projects/opusmate/metadatos.webp",
+        alt: "Editor de metadatos de OpusMate",
+        caption: "Metadatos · interfaz 0.8.5",
+      },
+    ],
+    features: [
+      {
+        name: "Conversión por lotes",
+        description:
+          "Convierte a Opus, MP3, AAC o FLAC con opciones de calidad, colas persistentes, pausa y reintento de archivos fallidos.",
+      },
+      {
+        name: "Comparación de audio",
+        description:
+          "Compara tamaños, bitrate y sonoridad, consulta formas de onda y espectros y escucha ambas versiones de forma sincronizada.",
+      },
+      {
+        name: "Biblioteca local",
+        description:
+          "Un catálogo SQLite permite buscar, filtrar y ordenar pistas. El escaneo incremental reutiliza los datos de archivos sin cambios.",
+      },
+      {
+        name: "Metadatos y carátulas",
+        description:
+          "Edita etiquetas en bloque, normaliza texto, aplica plantillas de nombre y gestiona carátulas desde la aplicación.",
+      },
+      {
+        name: "Limpieza y duplicados",
+        description:
+          "Detecta marcas de descarga y posibles duplicados mediante distintos criterios, con simulación y operaciones recuperables.",
+      },
+      {
+        name: "CLI",
+        description:
+          "Los flujos principales también están disponibles desde la terminal, con simulación e informes JSON y CSV.",
+      },
+    ],
+    conceptBlock: {
+      title: "¿Por qué OpusMate?",
+      paragraphs: [
+        "Una colección musical grande suele acumular formatos, etiquetas incompletas y nombres inconsistentes. OpusMate reúne la conversión y la organización en un flujo que permite revisar los cambios antes de aplicarlos.",
+        "La galería muestra la interfaz de la versión 0.8.5. La versión 0.10.1 incorpora ajustes posteriores de diseño y accesibilidad.",
+      ],
+      highlights: ["Biblioteca local", "Conversión por lotes", "Simulación", "Windows 10 y 11"],
+    },
+    designSystem: {
+      title: "Interfaz de escritorio",
+      description:
+        "La interfaz organiza las herramientas en una navegación lateral y presenta sus opciones y vistas previas en el espacio de trabajo.",
+      points: ["React y TypeScript", "Temas de apariencia", "Navegación por herramientas", "Interfaz en español e inglés"],
+    },
+    architecture: {
+      title: "Arquitectura",
+      description: "El núcleo de procesamiento se comparte entre la aplicación de escritorio y la CLI.",
+      layers: [
+        {
+          number: "01",
+          title: "Núcleo Rust",
+          description:
+            "La biblioteca concentra la lógica de conversión, análisis de audio, metadatos y organización de archivos.",
+        },
+        {
+          number: "02",
+          title: "Persistencia y procesos",
+          description:
+            "SQLite mantiene el catálogo local y FFmpeg realiza tareas de conversión y análisis junto a las bibliotecas de audio de Rust.",
+        },
+        {
+          number: "03",
+          title: "Escritorio y terminal",
+          description:
+            "Tauri conecta la interfaz React con los comandos Rust. La CLI reutiliza el núcleo para automatizar operaciones.",
+        },
+      ],
+    },
+    role: {
+      title: "Mi rol / Aportación",
+      items: [
+        "Diseño del núcleo Rust y de las interfaces de escritorio y terminal.",
+        "Implementación de los flujos de conversión, biblioteca y edición de metadatos.",
+        "Desarrollo de la interfaz React y su integración con Tauri.",
+      ],
+    },
+    challenges: {
+      title: "Retos técnicos",
+      items: [
+        {
+          label: "Colecciones grandes",
+          detail: "Coordinar el procesamiento por lotes y el escaneo incremental manteniendo la interfaz disponible.",
+        },
+        {
+          label: "Cambios recuperables",
+          detail: "Ofrecer simulación, historial y restauración para reducir el riesgo al modificar archivos en bloque.",
+        },
+        {
+          label: "Comparación de audio",
+          detail: "Presentar métricas y visualizaciones junto a una escucha A/B sincronizada.",
+        },
+      ],
+    },
+    closingLine: "Una biblioteca musical más ligera y organizada.",
+    ctaLabel: "Ver versiones de OpusMate",
+    ctaUrl: "https://github.com/MarioMunPeq/opusmate/releases/latest",
+  },
+  {
     slug: "dungeon-archive",
     name: "Dungeon Archive",
     summary:

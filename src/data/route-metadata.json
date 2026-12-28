@@ -63,5 +63,10 @@
     "title": "Pagina no encontrada — Mario Muñoz Pequeño",
     "description": "La pagina solicitada no existe. Vuelve al portfolio de Mario Muñoz Pequeño.",
     "indexable": false
+  },
+  "/proyectos/opusmate": {
+    "title": "OpusMate — Proyectos de Mario Muñoz Pequeño",
+    "description": "Conversor y organizador de bibliotecas musicales para Windows, con conversión a Opus, limpieza de metadatos y herramientas para gestionar grandes colecciones.",
+    "indexable": true
   }
 }

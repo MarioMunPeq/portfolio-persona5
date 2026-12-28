@@ -1,5 +1,10 @@
 // Auto-generado: dimensiones de imagenes para evitar CLS. No editar manualmente.
 export const IMAGE_DIMS: Record<string, { width: number; height: number }> = {
+  "/images/projects/opusmate/biblioteca.webp": { width: 1600, height: 864 },
+  "/images/projects/opusmate/comparar.webp": { width: 1600, height: 861 },
+  "/images/projects/opusmate/convertir.webp": { width: 1600, height: 862 },
+  "/images/projects/opusmate/marcas-agua.webp": { width: 1600, height: 862 },
+  "/images/projects/opusmate/metadatos.webp": { width: 1600, height: 861 },
   "/images/projects/cosmere-archive/aharietam.webp": { width: 11345, height: 2332 },
   "/images/projects/cosmere-archive/biblioteca.webp": { width: 3145, height: 2340 },
   "/images/projects/cosmere-archive/el diagrama.webp": { width: 5881, height: 2341 },
