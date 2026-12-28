@@ -155,6 +155,7 @@
   stroke-width: 5;
 }
 .metro-station.is-hub .metro-station__node { stroke-width: 6; }
+.metro-station.is-selected .metro-station__node { opacity: 0; }
 .metro-sticker {
   transform-box: fill-box;
   transform-origin: center;

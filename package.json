@@ -11,7 +11,8 @@
     "check:assets": "node scripts/check-assets.mjs",
     "preview": "vite preview",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:skill-routes": "node --test scripts/test-skill-routes.mjs"
   },
   "dependencies": {
     "@fortawesome/free-brands-svg-icons": "^7.3.1",

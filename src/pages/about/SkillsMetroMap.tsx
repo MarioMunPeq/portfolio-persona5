@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import {
-  brandMarks, lineStations, metroPalette, routePaths, skillLines, skillStations, stationById,
-  type MapPoint, type SkillLineId, type SkillStation,
+  brandMarks, lineStations, metroPalette, skillLines, skillStations, stationById,
+  type SkillLineId, type SkillStation,
 } from "../../config/skillMap";
+import { atNode, createRouteGraph, findRoute, interpolatePosition, positionPoint, routePaths, type RoutePosition } from "../../config/skillRoutes";
 import "./skills-metro.css";
 
 const WIDTH = 2000;
 const HEIGHT = 980;
 const STICKER_HEIGHT = 136;
 const HUB_HEIGHT = 220;
+const routeGraph = createRouteGraph();
+const INITIAL_STATION = "git-github";
+const initialPoint = stationById.get(INITIAL_STATION)!.point;
+const VAN_SCALE = 0.9;
 const PALETTE = Object.fromEntries(
   Object.entries(metroPalette).map(([key, value]) => ["--metro-" + key, value]),
 ) as CSSProperties;
@@ -21,7 +26,8 @@ function svgIcon(icon: SkillStation["icon"]) {
 }
 
 function Van({ vanRef }: { vanRef: React.RefObject<SVGGElement | null> }) {
-  return <g ref={vanRef} className="metro-van" transform="translate(1130 160) scale(1.44)" aria-hidden="true">
+  return <g ref={vanRef} className="metro-van" transform={`translate(${initialPoint.x} ${initialPoint.y}) scale(${VAN_SCALE})`} aria-hidden="true">
+    <g transform="translate(0 42)">
     <ellipse className="metro-van__shadow" cx="0" cy="21" rx="60" ry="8" />
     <path className="metro-van__shell" d="M-54 9v-30q0-8 9-8h13l13-19q4-6 12-6h38q9 0 13 8l9 17 12 6q6 3 6 10v22q0 7-7 7h-111q-7 0-7-7Z" />
     <path className="metro-van__window" d="M-17-49h25v25h-42l13-20q1-5 4-5Zm32 0h17q6 0 9 6l8 19H15Z" />
@@ -30,6 +36,7 @@ function Van({ vanRef }: { vanRef: React.RefObject<SVGGElement | null> }) {
     <image href={import.meta.env.BASE_URL + "images/map/morgana.webp"} x="-24" y="-53" width="31" height="40" preserveAspectRatio="xMidYMid meet" />
     <g className="metro-van__wheel"><circle cx="-31" cy="11" r="11" /><circle cx="39" cy="11" r="11" /></g>
     <g className="metro-van__hub"><circle cx="-31" cy="11" r="4" /><circle cx="39" cy="11" r="4" /></g>
+    </g>
   </g>;
 }
 
@@ -162,105 +169,12 @@ function MobileMap({ active, selected, onSelect }: {
 }
 
 
-type TrackNode = { point: MapPoint; line: SkillLineId; edges: { to: number; length: number }[] };
-type Track = { nodes: TrackNode[]; byLine: Map<SkillLineId, number[]> };
-
-function nearest(track: Track, point: MapPoint, lines?: SkillLineId[]) {
-  let best = -1, distance = Infinity;
-  track.nodes.forEach((node, index) => {
-    if (lines && !lines.includes(node.line)) return;
-    const d = Math.hypot(node.point.x - point.x, node.point.y - point.y);
-    if (d < distance) { best = index; distance = d; }
-  });
-  return best;
-}
-
-function buildTrack(svg: SVGSVGElement): Track {
-  const track: Track = { nodes: [], byLine: new Map() };
-  const connect = (a: number, b: number) => {
-    const p = track.nodes[a].point, q = track.nodes[b].point;
-    const length = Math.hypot(p.x - q.x, p.y - q.y);
-    track.nodes[a].edges.push({ to: b, length });
-    track.nodes[b].edges.push({ to: a, length });
-  };
-  skillLines.forEach((line) => {
-    const path = svg.querySelector<SVGPathElement>("[data-track='" + line.id + "']")!;
-    const length = path.getTotalLength(), count = Math.ceil(length / 10);
-    const indices: number[] = [];
-    for (let i = 0; i <= count; i++) {
-      const point = path.getPointAtLength(length * i / count);
-      const index = track.nodes.push({ point: { x: point.x, y: point.y }, line: line.id, edges: [] }) - 1;
-      indices.push(index);
-      if (i) connect(indices[i - 1], index);
-    }
-    track.byLine.set(line.id, indices);
-  });
-  skillStations.filter((station) => station.lines.length > 1).forEach((station) => {
-    const indices = station.lines.map((line) => nearest(track, station.point, [line]));
-    indices.slice(1).forEach((index) => connect(indices[0], index));
-  });
-  return track;
-}
-
-function shortestTrack(track: Track, from: MapPoint, station: SkillStation): MapPoint[] {
-  const start = nearest(track, from);
-  // El aparcamiento busca espacio libre en la red para mantener visibles las placas.
-  const obstacles = skillStations.map(({ sticker, point, id }) => {
-    const height = id === "git-github" ? HUB_HEIGHT : STICKER_HEIGHT;
-    const { x, y, width, angle } = sticker;
-    const radians = angle * Math.PI / 180;
-    const halfWidth = (Math.abs(width * Math.cos(radians)) + Math.abs(height * Math.sin(radians))) / 2 + 12;
-    const halfHeight = (Math.abs(height * Math.cos(radians)) + Math.abs(width * Math.sin(radians))) / 2 + 12;
-    return {
-      left: Math.min(x + width / 2 - halfWidth, point.x - 12),
-      right: Math.max(x + width / 2 + halfWidth, point.x + 12),
-      top: Math.min(y + height / 2 - halfHeight, point.y - 12),
-      bottom: Math.max(y + height / 2 + halfHeight, point.y + 12),
-    };
-  });
-  const safe = (point: MapPoint) => {
-    const box = { left: point.x - 90, right: point.x + 90, top: point.y - 112, bottom: point.y + 45 };
-    return box.left >= 0 && box.right <= WIDTH && box.top >= 0 && box.bottom <= HEIGHT &&
-      obstacles.every((o) => box.right < o.left || box.left > o.right || box.bottom < o.top || box.top > o.bottom);
-  };
-  const candidates = track.nodes.map((node, index) => ({ node, index }))
-    .filter(({ node }) => safe(node.point))
-    .sort((a, b) => {
-      const priority = Number(!station.lines.includes(a.node.line)) - Number(!station.lines.includes(b.node.line));
-      const distance = (p: MapPoint) => Math.hypot(p.x - station.parking.x, p.y - station.parking.y);
-      return priority || distance(a.node.point) - distance(b.node.point);
-    });
-  const end = candidates[0]?.index ?? nearest(track, station.parking, station.lines);
-  const distances = new Float64Array(track.nodes.length).fill(Infinity);
-  const previous = new Int32Array(track.nodes.length).fill(-1);
-  const visited = new Uint8Array(track.nodes.length);
-  distances[start] = 0;
-  for (;;) {
-    let current = -1, min = Infinity;
-    for (let i = 0; i < distances.length; i++) {
-      if (!visited[i] && distances[i] < min) { current = i; min = distances[i]; }
-    }
-    if (current < 0 || current === end) break;
-    visited[current] = 1;
-    track.nodes[current].edges.forEach(({ to, length }) => {
-      if (min + length < distances[to]) { distances[to] = min + length; previous[to] = current; }
-    });
-  }
-  if (!Number.isFinite(distances[end])) return [from];
-  const points: MapPoint[] = [];
-  for (let i = end; i !== -1; i = previous[i]) {
-    points.unshift(track.nodes[i].point);
-    if (i === start) break;
-  }
-  return points;
-}
-
 export function SkillsMetroMap() {
   const svgRef = useRef<SVGSVGElement>(null);
   const vanRef = useRef<SVGGElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<Track | null>(null);
-  const vanPosition = useRef<MapPoint>({ x: 1130, y: 160 });
+  const vanPosition = useRef<RoutePosition>(atNode(INITIAL_STATION));
+  const currentStationId = useRef<string | null>(INITIAL_STATION);
   const [activeLine, setActiveLine] = useState<SkillLineId | null>(null);
   const [pinned, setPinned] = useState("git-github");
   const [hovered, setHovered] = useState<string | null>(null);
@@ -268,23 +182,26 @@ export function SkillsMetroMap() {
   const selected = stationById.get(selectedId)!;
 
   useEffect(() => {
-    const svg = svgRef.current, van = vanRef.current;
-    if (!svg || !van) return;
-    trackRef.current ??= buildTrack(svg);
-    const points = shortestTrack(trackRef.current, vanPosition.current, selected);
-    if (points.length < 2) return;
+    const van = vanRef.current;
+    if (!van) return;
+    const start = currentStationId.current ? atNode(currentStationId.current) : vanPosition.current;
+    const route = findRoute(routeGraph, start, selected.id);
     const lengths = [0];
+    const points = route.map((position) => positionPoint(routeGraph, position));
     points.slice(1).forEach((point, index) => {
       const prev = points[index];
       lengths.push(lengths[index] + Math.hypot(point.x - prev.x, point.y - prev.y));
     });
     const total = lengths[lengths.length - 1];
-    const place = (point: MapPoint, flip = false) => {
-      vanPosition.current = point;
-      van.setAttribute("transform", "translate(" + point.x + " " + point.y + ") scale(" + (flip ? "-1.44" : "1.44") + " 1.44)");
+    const place = (position: RoutePosition, flip = false) => {
+      vanPosition.current = position;
+      currentStationId.current = position.from === position.to && routeGraph.get(position.from)?.station
+        ? position.from : null;
+      const point = positionPoint(routeGraph, position);
+      van.setAttribute("transform", `translate(${point.x} ${point.y}) scale(${flip ? -VAN_SCALE : VAN_SCALE} ${VAN_SCALE})`);
     };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || total < 1) {
-      place(points[points.length - 1]);
+    if (total < 1e-8 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      place(atNode(selected.id));
       return;
     }
     let frame = 0, started: number | null = null;
@@ -292,18 +209,22 @@ export function SkillsMetroMap() {
     const animate = (time: number) => {
       started ??= time;
       const progress = Math.min(1, (time - started) / duration);
+      if (progress === 1) {
+        const last = points[points.length - 1], previous = points[points.length - 2];
+        place(atNode(selected.id), last.x < previous.x);
+        return;
+      }
       const distance = total * (progress * progress * (3 - 2 * progress));
       let i = 1;
       while (i < lengths.length - 1 && lengths[i] < distance) i++;
-      const a = points[i - 1], b = points[i];
       const span = lengths[i] - lengths[i - 1];
       const t = span ? (distance - lengths[i - 1]) / span : 0;
-      place({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, b.x < a.x);
-      if (progress < 1) frame = requestAnimationFrame(animate);
+      place(interpolatePosition(route[i - 1], route[i], t), points[i].x < points[i - 1].x);
+      frame = requestAnimationFrame(animate);
     };
     frame = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(frame);
-  }, [selected]);
+  }, [selected.id]);
 
   function selectStation(id: string) {
     setPinned(id);
@@ -363,10 +284,10 @@ export function SkillsMetroMap() {
             <path className="metro-route__ink" data-track={line.id} d={routePaths[line.id]} />
 
           </g>)}
+          <Van vanRef={vanRef} />
           {skillStations.map((station) => <Station key={station.id} station={station}
             selected={selectedId === station.id} dimmed={Boolean(activeLine && !station.lines.includes(activeLine))}
             onSelect={selectStation} onHover={setHovered} />)}
-          <Van vanRef={vanRef} />
         </svg>
       </div>
       <div className="metro-detail-wrap" ref={detailRef} tabIndex={-1}>

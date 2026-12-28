@@ -83,7 +83,6 @@ export type SkillStation = {
   brands: string[];
   point: MapPoint;
   sticker: StickerPlacement;
-  parking: MapPoint;
   level?: string;
 };
 
@@ -91,35 +90,33 @@ const stationIds: Record<string, string> = { "C#": "csharp" };
 const sticker = (x: number, y: number, width: number, angle: number): StickerPlacement =>
   ({ x, y, width, angle });
 
-// Placas y puntos se sitúan en unidades del lienzo. Los aparcamientos están sobre las vías.
+// Placas y estaciones se sitúan en unidades del lienzo.
 const stationSetup: Record<string, {
-  lines: SkillLineId[];
   type: string;
   point: MapPoint;
   sticker: StickerPlacement;
-  parking: MapPoint;
   mark?: string[];
   aliases?: string[];
 }> = {
-  Java: { lines: ["java"], type: "Lenguaje", point: { x: 180, y: 250 }, sticker: sticker(84, 101, 192, -3), parking: { x: 580, y: 320 } },
-  Liferay: { lines: ["java"], type: "Plataforma", point: { x: 410, y: 250 }, sticker: sticker(308, 101, 204, 2), parking: { x: 580, y: 320 } },
-  "Android Studio": { lines: ["java", "kotlin"], type: "IDE", point: { x: 650, y: 390 }, sticker: sticker(680, 145, 264, -2), parking: { x: 920, y: 440 } },
-  Kotlin: { lines: ["kotlin"], type: "Lenguaje", point: { x: 180, y: 530 }, sticker: sticker(65, 374, 204, 2), parking: { x: 350, y: 530 } },
-  Firebase: { lines: ["kotlin"], type: "Plataforma", point: { x: 510, y: 530 }, sticker: sticker(280, 374, 240, -2), parking: { x: 350, y: 530 } },
-  Python: { lines: ["python"], type: "Lenguaje", point: { x: 180, y: 820 }, sticker: sticker(78, 658, 204, -2), parking: { x: 920, y: 740 } },
-  "Scikit-learn": { lines: ["python"], type: "Biblioteca", point: { x: 390, y: 820 }, sticker: sticker(292, 658, 248, 2), parking: { x: 920, y: 740 } },
-  PyTorch: { lines: ["python"], type: "Biblioteca", point: { x: 600, y: 820 }, sticker: sticker(550, 658, 216, -3), parking: { x: 920, y: 740 } },
-  Pandas: { lines: ["python"], type: "Biblioteca", point: { x: 810, y: 820 }, sticker: sticker(700, 840, 216, 2), parking: { x: 920, y: 740 } },
-  Odoo: { lines: ["python", "sql"], type: "ERP", point: { x: 1000, y: 660 }, sticker: sticker(780, 535, 198, -3), parking: { x: 920, y: 740 } },
-  SQL: { lines: ["sql"], type: "Lenguaje", point: { x: 1180, y: 820 }, sticker: sticker(1070, 838, 222, -2), parking: { x: 1320, y: 820 } },
-  "Git/GitHub": { lines: ["java", "python", "csharp", "web", "service"], type: "Control de versiones", point: { x: 1000, y: 520 }, sticker: sticker(802, 294, 396, -3), parking: { x: 1130, y: 160 }, aliases: ["git", "github"] },
-  "Unity/Godot": { lines: ["csharp"], type: "Motores", point: { x: 1430, y: 300 }, sticker: sticker(1250, 319, 300, -2), parking: { x: 1130, y: 390 }, aliases: ["unity", "godot"] },
-  "C#": { lines: ["csharp"], type: "Lenguaje", point: { x: 1740, y: 300 }, sticker: sticker(1770, 319, 192, 3), parking: { x: 1130, y: 390 } },
-  Figma: { lines: ["web"], type: "Diseño", point: { x: 1360, y: 160 }, sticker: sticker(1252, 9, 216, -2), parking: { x: 1100, y: 160 } },
-  "HTML/CSS": { lines: ["web"], type: "Lenguajes", point: { x: 1700, y: 160 }, sticker: sticker(1568, 9, 264, 2), parking: { x: 1100, y: 160 } },
-  "Power Platform": { lines: ["service"], type: "Plataforma", point: { x: 1250, y: 520 }, sticker: sticker(1200, 540, 288, -2), parking: { x: 1100, y: 520 } },
-  Office: { lines: ["service"], type: "Herramienta", point: { x: 1520, y: 520 }, sticker: sticker(1570, 365, 192, 3), parking: { x: 1660, y: 630 } },
-  "Permiso de conducir B": { lines: ["service"], type: "Acreditación", point: { x: 1780, y: 750 }, sticker: sticker(1589, 770, 372, -2), parking: { x: 1660, y: 630 } },
+  Java: { type: "Lenguaje", point: { x: 180, y: 250 }, sticker: sticker(84, 101, 192, -3) },
+  Liferay: { type: "Plataforma", point: { x: 410, y: 250 }, sticker: sticker(308, 101, 204, 2) },
+  "Android Studio": { type: "IDE", point: { x: 650, y: 390 }, sticker: sticker(680, 145, 264, -2) },
+  Kotlin: { type: "Lenguaje", point: { x: 180, y: 530 }, sticker: sticker(65, 374, 204, 2) },
+  Firebase: { type: "Plataforma", point: { x: 510, y: 530 }, sticker: sticker(280, 374, 240, -2) },
+  Python: { type: "Lenguaje", point: { x: 180, y: 820 }, sticker: sticker(78, 658, 204, -2) },
+  "Scikit-learn": { type: "Biblioteca", point: { x: 390, y: 820 }, sticker: sticker(292, 658, 248, 2) },
+  PyTorch: { type: "Biblioteca", point: { x: 600, y: 820 }, sticker: sticker(550, 658, 216, -3) },
+  Pandas: { type: "Biblioteca", point: { x: 810, y: 820 }, sticker: sticker(700, 840, 216, 2) },
+  Odoo: { type: "ERP", point: { x: 1000, y: 660 }, sticker: sticker(780, 535, 198, -3) },
+  SQL: { type: "Lenguaje", point: { x: 1180, y: 820 }, sticker: sticker(1070, 838, 222, -2) },
+  "Git/GitHub": { type: "Control de versiones", point: { x: 1000, y: 520 }, sticker: sticker(802, 294, 396, -3), aliases: ["git", "github"] },
+  "Unity/Godot": { type: "Motores", point: { x: 1430, y: 300 }, sticker: sticker(1250, 319, 300, -2), aliases: ["unity", "godot"] },
+  "C#": { type: "Lenguaje", point: { x: 1740, y: 300 }, sticker: sticker(1770, 319, 192, 3) },
+  Figma: { type: "Diseño", point: { x: 1360, y: 160 }, sticker: sticker(1252, 9, 216, -2) },
+  "HTML/CSS": { type: "Lenguajes", point: { x: 1700, y: 160 }, sticker: sticker(1568, 9, 264, 2) },
+  "Power Platform": { type: "Plataforma", point: { x: 1250, y: 520 }, sticker: sticker(1200, 540, 288, -2) },
+  Office: { type: "Herramienta", point: { x: 1520, y: 520 }, sticker: sticker(1570, 365, 192, 3) },
+  "Permiso de conducir B": { type: "Acreditación", point: { x: 1780, y: 750 }, sticker: sticker(1589, 770, 372, -2) },
 };
 
 const stationBrands: Record<string, string[]> = {
@@ -169,6 +166,26 @@ function projectUsesStation(stack: string[] | null, name: string): boolean {
   );
 }
 
+// Las estaciones y los puntos de giro definen conjuntamente la vía y su orden.
+function stationId(name: string): string {
+  return name === profile.about.license ? "driving-license" : stationIds[name] ?? normalize(name).replace(/[^a-z0-9+#]+/g, "-");
+}
+
+type RouteStop = string | MapPoint;
+export const routeStops: Record<SkillLineId, RouteStop[]> = {
+  java: [{ x: 80, y: 250 }, "java", "liferay", { x: 510, y: 250 }, "android-studio", { x: 870, y: 390 }, "git-github"],
+  kotlin: [{ x: 80, y: 530 }, "kotlin", "firebase", "android-studio"],
+  python: [{ x: 80, y: 820 }, "python", "scikit-learn", "pytorch", "pandas", { x: 840, y: 820 }, "odoo", "git-github"],
+  sql: ["odoo", "sql", { x: 1400, y: 820 }],
+  csharp: ["git-github", { x: 1220, y: 300 }, "unity-godot", "csharp", { x: 1920, y: 300 }],
+  web: ["git-github", { x: 1000, y: 160 }, "figma", "html-css", { x: 1920, y: 160 }],
+  service: ["git-github", "power-platform", "office", { x: 1550, y: 520 }, "driving-license", { x: 1920, y: 750 }],
+};
+
+export const lineStations = Object.fromEntries(skillLines.map(({ id }) =>
+  [id, routeStops[id].filter((stop): stop is string => typeof stop === "string")],
+)) as Record<SkillLineId, string[]>;
+
 export const skillStations: SkillStation[] = Object.values(profile.about.skills)
   .flat()
   .concat(profile.about.license)
@@ -176,15 +193,15 @@ export const skillStations: SkillStation[] = Object.values(profile.about.skills)
     const setup = stationSetup[name];
     if (!setup) throw new Error(`Missing Mementos station for ${name}`);
     const isLicense = name === profile.about.license;
+    const id = stationId(name);
     return {
-      id: isLicense ? "driving-license" : stationIds[name] ?? normalize(name).replace(/[^a-z0-9+#]+/g, "-"),
+      id,
       name,
-      lines: [...setup.lines],
+      lines: skillLines.filter((line) => lineStations[line.id].includes(id)).map((line) => line.id),
       point: setup.point,
       type: setup.type,
       sticker: setup.sticker,
       brands: stationBrands[name] ?? [],
-      parking: setup.parking,
       icon: isLicense ? faCarSide : stationIcons[name],
       projects: isLicense ? [] : projects
         .filter((project) => projectUsesStation(project.stack, name))
@@ -198,44 +215,3 @@ export const skillStations: SkillStation[] = Object.values(profile.about.skills)
   });
 
 export const stationById = new Map(skillStations.map((station) => [station.id, station]));
-
-// Cada tramo tiene pendiente 0, infinita o ±1. Los extremos de color
-// quedan separados de las estaciones y de las placas.
-export const routeVertices: Record<SkillLineId, MapPoint[]> = {
-  java: [{ x: 80, y: 250 }, { x: 510, y: 250 }, { x: 650, y: 390 }, { x: 870, y: 390 }, { x: 1000, y: 520 }],
-  kotlin: [{ x: 80, y: 530 }, { x: 510, y: 530 }, { x: 650, y: 390 }],
-  python: [{ x: 80, y: 820 }, { x: 840, y: 820 }, { x: 1000, y: 660 }, { x: 1000, y: 520 }],
-  sql: [{ x: 1000, y: 660 }, { x: 1160, y: 820 }, { x: 1400, y: 820 }],
-  csharp: [{ x: 1000, y: 520 }, { x: 1220, y: 300 }, { x: 1920, y: 300 }],
-  web: [{ x: 1000, y: 520 }, { x: 1000, y: 160 }, { x: 1920, y: 160 }],
-  service: [{ x: 1000, y: 520 }, { x: 1550, y: 520 }, { x: 1780, y: 750 }, { x: 1920, y: 750 }],
-};
-
-export const lineStations: Record<SkillLineId, string[]> = {
-  java: ["java", "liferay", "android-studio", "git-github"],
-  kotlin: ["kotlin", "firebase", "android-studio"],
-  python: ["python", "scikit-learn", "pytorch", "pandas", "odoo", "git-github"],
-  sql: ["odoo", "sql"],
-  csharp: ["git-github", "unity-godot", "csharp"],
-  web: ["git-github", "figma", "html-css"],
-  service: ["git-github", "power-platform", "office", "driving-license"],
-};
-
-export function roundedRoute(points: MapPoint[]): string {
-  let path = `M ${points[0].x} ${points[0].y}`;
-  for (let index = 1; index < points.length - 1; index++) {
-    const previous = points[index - 1], current = points[index], next = points[index + 1];
-    const before = Math.hypot(current.x - previous.x, current.y - previous.y);
-    const after = Math.hypot(next.x - current.x, next.y - current.y);
-    const radius = Math.min(20, before / 3, after / 3);
-    const entry = { x: current.x + (previous.x - current.x) * radius / before, y: current.y + (previous.y - current.y) * radius / before };
-    const exit = { x: current.x + (next.x - current.x) * radius / after, y: current.y + (next.y - current.y) * radius / after };
-    path += ` L ${entry.x} ${entry.y} Q ${current.x} ${current.y} ${exit.x} ${exit.y}`;
-  }
-  const last = points[points.length - 1];
-  return `${path} L ${last.x} ${last.y}`;
-}
-
-export const routePaths = Object.fromEntries(
-  skillLines.map((line) => [line.id, roundedRoute(routeVertices[line.id])]),
-) as Record<SkillLineId, string>;
