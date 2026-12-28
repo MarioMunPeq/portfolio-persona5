@@ -95,7 +95,6 @@ const stationSetup: Record<string, {
   type: string;
   point: MapPoint;
   sticker: StickerPlacement;
-  mark?: string[];
   aliases?: string[];
 }> = {
   Java: { type: "Lenguaje", point: { x: 180, y: 250 }, sticker: sticker(84, 101, 192, -3) },

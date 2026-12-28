@@ -302,36 +302,74 @@ export function SkillsMetroMap() {
   </section>;
 }
 
-function ProjectThumbnail({src}:{src:string|null}){
-  const [failed,setFailed]=useState(!src);
-  return <span className={`metro-project__thumb${failed?" is-fallback":""}`} aria-hidden="true">
-    {src&&!failed?<img src={src} alt="" loading="lazy" onError={()=>setFailed(true)}/>:<i>↗</i>}
-  </span>;
+function ProjectThumbnail({ src }: { src: string | null }) {
+  const [failed, setFailed] = useState(!src);
+  return (
+    <span className={`metro-project__thumb${failed ? " is-fallback" : ""}`} aria-hidden="true">
+      {src && !failed
+        ? <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} />
+        : <i>↗</i>}
+    </span>
+  );
 }
 
-function DetailPanel({station}:{station:SkillStation}){
-  const title=station.name==="Git/GitHub"?"GITHUB":station.name==="HTML/CSS"?"HTML·CSS":station.name==="Unity/Godot"?"UNITY·GODOT":station.name.toUpperCase();
-  return <aside className="metro-detail" aria-label={`Detalle de ${station.name}`} data-detail-station={station.id}>
-    <div className="metro-detail__eyebrow"><span><i/>DOSIER DE ESTACIÓN</span><b>#{String(skillStations.indexOf(station)+1).padStart(2,"0")}</b></div>
-    <header className="metro-detail__title">
-      <span className="metro-detail__icon"><MobileBrandLogo station={station}/></span>
-      <h3 data-panel-name={station.id}>{title}</h3>
-    </header>
-    <div className="metro-detail__lines" aria-label="Líneas conectadas">
-      {station.lines.map((id)=>{const line=skillLines.find((item)=>item.id===id)!;return <span key={id} className={`metro-detail__line metro-detail__line--${id}`} style={{"--detail-line":line.color} as CSSProperties} data-line-color={line.color}><b>{line.badge}</b>{line.name}</span>;})}
-    </div>
-    <section className="metro-detail__projects" aria-labelledby="metro-projects-heading">
-      <div className="metro-detail__section-title"><h4 id="metro-projects-heading">Proyectos</h4><span>{String(station.projects.length).padStart(2,"0")} VÍNCULOS</span></div>
-      {station.projects.length?<ul>{station.projects.map((project,index)=><li key={project.slug}>
-        <a href={`/proyectos/${project.slug}`} className="metro-project" aria-label={`Abrir proyecto ${project.name}`}>
-          <ProjectThumbnail src={project.image}/>
-          <span className="metro-project__number">{String(index+1).padStart(2,"0")}</span>
-          <span className="metro-project__copy"><span className="metro-project__name">{project.name}</span><span className="metro-project__summary">{project.summary}</span></span>
-          <span className="metro-project__arrow" aria-hidden="true">↗</span>
-        </a>
-      </li>)}</ul>:<p className="metro-detail__empty">No hay proyectos asociados a esta estación.</p>}
-    </section>
-    {station.level&&<p className="metro-detail__level">NIVEL <b>{station.level}</b></p>}
-    <span className="metro-detail__corner metro-detail__corner--tl" aria-hidden="true"/><span className="metro-detail__corner metro-detail__corner--br" aria-hidden="true"/>
-  </aside>;
+function ProjectLink({ project, index }: { project: SkillStation["projects"][number]; index: number }) {
+  return (
+    <li>
+      <a href={`/proyectos/${project.slug}`} className="metro-project" aria-label={`Abrir proyecto ${project.name}`}>
+        <ProjectThumbnail src={project.image} />
+        <span className="metro-project__number">{String(index + 1).padStart(2, "0")}</span>
+        <span className="metro-project__copy">
+          <span className="metro-project__name">{project.name}</span>
+          <span className="metro-project__summary">{project.summary}</span>
+        </span>
+        <span className="metro-project__arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+  );
+}
+
+function DetailPanel({ station }: { station: SkillStation }) {
+  const titles: Record<string, string> = {
+    "Git/GitHub": "GITHUB",
+    "HTML/CSS": "HTML·CSS",
+    "Unity/Godot": "UNITY·GODOT",
+  };
+  const title = titles[station.name] ?? station.name.toUpperCase();
+
+  return (
+    <aside className="metro-detail" aria-label={`Detalle de ${station.name}`} data-detail-station={station.id}>
+      <div className="metro-detail__eyebrow">
+        <span><i />DOSIER DE ESTACIÓN</span>
+        <b>#{String(skillStations.indexOf(station) + 1).padStart(2, "0")}</b>
+      </div>
+      <header className="metro-detail__title">
+        <span className="metro-detail__icon"><MobileBrandLogo station={station} /></span>
+        <h3 data-panel-name={station.id}>{title}</h3>
+      </header>
+      <div className="metro-detail__lines" aria-label="Líneas conectadas">
+        {station.lines.map((id) => {
+          const line = skillLines.find((item) => item.id === id)!;
+          return (
+            <span key={id} className={`metro-detail__line metro-detail__line--${id}`}
+              style={{ "--detail-line": line.color } as CSSProperties} data-line-color={line.color}>
+              <b>{line.badge}</b>{line.name}
+            </span>
+          );
+        })}
+      </div>
+      <section className="metro-detail__projects" aria-labelledby="metro-projects-heading">
+        <div className="metro-detail__section-title">
+          <h4 id="metro-projects-heading">Proyectos</h4>
+          <span>{String(station.projects.length).padStart(2, "0")} VÍNCULOS</span>
+        </div>
+        {station.projects.length
+          ? <ul>{station.projects.map((project, index) => <ProjectLink key={project.slug} project={project} index={index} />)}</ul>
+          : <p className="metro-detail__empty">No hay proyectos asociados a esta estación.</p>}
+      </section>
+      {station.level && <p className="metro-detail__level">NIVEL <b>{station.level}</b></p>}
+      <span className="metro-detail__corner metro-detail__corner--tl" aria-hidden="true" />
+      <span className="metro-detail__corner metro-detail__corner--br" aria-hidden="true" />
+    </aside>
+  );
 }

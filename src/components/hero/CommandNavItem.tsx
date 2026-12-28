@@ -5,7 +5,7 @@ import { gsap } from "gsap";
 import { useMediaQuery } from "../../lib/use-media-query";
 import { transitionBus } from "../transition/transition-bus";
 import { routeTransitionType } from "../transition/route-transitions";
-import { animateFade } from "../transition/FadeTransition";
+import { animateFade } from "../transition/fadeAnimation";
 
 export type HeroIcon = "triangle" | "square" | "circle" | "cross" | "asterisk";
 

@@ -229,12 +229,8 @@
   background-color: var(--color-paper);
   clip-path: polygon(0 18%, 5% 0, 93% 0, 100% 50%, 93% 100%, 5% 100%, 0 82%);
   transform: skewX(-11deg);
-  transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1);
-  overflow: hidden;
-}
-
-.hero-cmd {
   transition: background-color 0.18s;
+  overflow: hidden;
 }
 
 .hero-command-item.is-selected .hero-cmd-track {
@@ -3710,14 +3706,12 @@ html {
   overflow-x: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
-}
-.p5-track-selector-wrap::-webkit-scrollbar {
-  display: none;
-}
-.p5-track-selector-wrap {
   animation: p5-slide-up 0.2s ease-out both;
   z-index: 25;
   pointer-events: auto;
+}
+.p5-track-selector-wrap::-webkit-scrollbar {
+  display: none;
 }
 .p5-track-selector__list {
   list-style: none;

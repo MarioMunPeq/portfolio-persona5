@@ -72,8 +72,8 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = "/node_modules/pdfjs-dist/legacy/build/
   const params = new URLSearchParams(location.search);
   const pdfUrl = new URL(params.get("pdf"), location.href).href;
   const results = { pages: [], error: null };
-  const TARGET_WIDTH = 1600;
-  const MAX_PAGES = 6;
+  const TARGET_WIDTH = ${TARGET_WIDTH};
+  const MAX_PAGES = ${MAX_PAGES};
   try {
     const loadingTask = pdfjsLib.getDocument({ url: pdfUrl });
     loadingTask.promise.then(async (pdfDocument) => {

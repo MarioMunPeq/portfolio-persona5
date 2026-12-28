@@ -6,7 +6,7 @@ import { useLenis } from "lenis/react";
 import { useMediaQuery } from "../../lib/use-media-query";
 import { transitionBus } from "./transition-bus";
 import { routeTransitionType } from "./route-transitions";
-import { animateFade } from "./FadeTransition";
+import { animateFade } from "./fadeAnimation";
 
 interface TransitionRoutesProps {
   children: ReactNode;
